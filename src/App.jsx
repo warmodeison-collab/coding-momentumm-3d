@@ -20,7 +20,6 @@ function CodingModel({ ...props }) {
     <group ref={ref} {...props}>
       <mesh>
         <icosahedronGeometry args={[1, 4]} />
-        {/* Wobble material gives it a liquid-metal, high-end tech feel */}
         <MeshWobbleMaterial color="#00ffcc" metalness={1} roughness={0.05} emissive="#003322" emissiveIntensity={1} factor={2} speed={1} />
       </mesh>
       <Sparkles count={80} scale={4} size={4} speed={0.5} color="#00ffcc" />
@@ -28,7 +27,7 @@ function CodingModel({ ...props }) {
   )
 }
 
-// 2. Spiritual Model: Real Glass Ethereal Crystal (No safer approach)
+// 2. Spiritual Model: Real Glass Ethereal Crystal
 function SpiritualModel({ ...props }) {
   const ref = useRef()
   useFrame((state) => {
@@ -38,7 +37,6 @@ function SpiritualModel({ ...props }) {
     <group ref={ref} {...props}>
       <mesh>
         <octahedronGeometry args={[1.5, 0]} />
-        {/* MeshTransmissionMaterial is the highest quality glass in Three.js */}
         <MeshTransmissionMaterial 
           color="#ffffff" 
           transmission={1} 
@@ -105,7 +103,8 @@ function SceneContent() {
       targetColor.lerpColors(colors[1], colors[2], (offset - 0.5) * 2)
     }
     
-    if(bgRef.current) bgRef.current.color.lerp(targetColor, delta)
+    // BUG FIXED HERE: bgRef.current is already the color object
+    if(bgRef.current) bgRef.current.lerp(targetColor, delta)
   })
 
   return (
@@ -118,7 +117,6 @@ function SceneContent() {
       <pointLight position={[-10, -10, -10]} intensity={4} color="#8a2be2" />
       <pointLight position={[10, -10, 10]} intensity={2} color="#ffa500" />
       
-      {/* Environment provides the reflections for the glass and metal */}
       <Environment preset="city" />
 
       <group>
@@ -173,8 +171,6 @@ function AudioController() {
 
 // --- API-LESS YOUTUBE GALLERY ---
 function VideoGallery() {
-  // DEMO VIDEOS: I set these up for you. To use your own later, 
-  // just replace the ID with your YouTube video ID (the part after "v=" in the URL).
   const videos = [
     { id: "jfKfPfyJRdk", title: "Coding Session: Deep Focus Flow" },
     { id: "inpok4MKVLM", title: "Spiritual Connect: Inner Peace" },
@@ -226,7 +222,6 @@ function Overlay() {
             Real-life experiences, lessons learned, and stories that shape who we are. This is the momentum of life, flowing endlessly forward.
           </p>
           
-          {/* YOUTUBE VIDEOS INJECTED HERE */}
           <VideoGallery />
 
         </section>

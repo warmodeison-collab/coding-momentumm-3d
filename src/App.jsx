@@ -1,6 +1,6 @@
 import React, { useRef, useMemo } from 'react'
-import { Canvas, useFrame, useScroll } from '@react-three/fiber'
-import { ScrollControls, Scroll, Environment, Float, MeshDistortMaterial } from '@react-three/drei'
+import { Canvas, useFrame } from '@react-three/fiber'
+import { ScrollControls, Scroll, Environment, Float, MeshDistortMaterial, useScroll } from '@react-three/drei'
 import { EffectComposer, Bloom, ChromaticAberration, DepthOfField, Vignette } from '@react-three/postprocessing'
 import { BlendFunction } from 'postprocessing'
 import * as THREE from 'three'

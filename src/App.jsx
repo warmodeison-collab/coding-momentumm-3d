@@ -1,13 +1,13 @@
 import React, { useRef, useMemo, useState, useEffect } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { ScrollControls, Scroll, Environment, Float, MeshDistortMaterial, useScroll, Sparkles } from '@react-three/drei'
-import { EffectComposer, Bloom, ChromaticAberration, DepthOfField, Vignette } from '@react-three/postprocessing'
+import { ScrollControls, Scroll, Environment, Float, MeshTransmissionMaterial, useScroll, Sparkles, MeshWobbleMaterial } from '@react-three/drei'
+import { EffectComposer, Bloom, ChromaticAberration, DepthOfField, Vignette, Noise } from '@react-three/postprocessing'
 import { BlendFunction } from 'postprocessing'
 import * as THREE from 'three'
 
-// --- UPGRADED 3D MODELS ---
+// --- HYPER-REALISTIC 3D MODELS ---
 
-// 1. Coding Model: Glowing Torus Knot (Complex Logic)
+// 1. Coding Model: Iridescent Tech Core
 function CodingModel({ ...props }) {
   const ref = useRef()
   useFrame((state) => {
@@ -19,15 +19,16 @@ function CodingModel({ ...props }) {
   return (
     <group ref={ref} {...props}>
       <mesh>
-        <torusKnotGeometry args={[0.8, 0.25, 128, 32]} />
-        <meshStandardMaterial color="#00ffcc" metalness={1} roughness={0.1} emissive="#003322" emissiveIntensity={2} />
+        <icosahedronGeometry args={[1, 4]} />
+        {/* Wobble material gives it a liquid-metal, high-end tech feel */}
+        <MeshWobbleMaterial color="#00ffcc" metalness={1} roughness={0.05} emissive="#003322" emissiveIntensity={1} factor={2} speed={1} />
       </mesh>
-      <Sparkles count={50} scale={3} size={3} speed={0.4} color="#00ffcc" />
+      <Sparkles count={80} scale={4} size={4} speed={0.5} color="#00ffcc" />
     </group>
   )
 }
 
-// 2. Spiritual Model: Real Glass Ethereal Crystal
+// 2. Spiritual Model: Real Glass Ethereal Crystal (No safer approach)
 function SpiritualModel({ ...props }) {
   const ref = useRef()
   useFrame((state) => {
@@ -36,33 +37,42 @@ function SpiritualModel({ ...props }) {
   return (
     <group ref={ref} {...props}>
       <mesh>
-        <octahedronGeometry args={[1.2, 0]} />
-        {/* meshPhysicalMaterial gives it a realistic glass/diamond look */}
-        <meshPhysicalMaterial color="#ffffff" transmission={1} opacity={1} transparent roughness={0} thickness={2} ior={2.5} emissive="#8a2be2" emissiveIntensity={0.5} />
+        <octahedronGeometry args={[1.5, 0]} />
+        {/* MeshTransmissionMaterial is the highest quality glass in Three.js */}
+        <MeshTransmissionMaterial 
+          color="#ffffff" 
+          transmission={1} 
+          thickness={2} 
+          roughness={0} 
+          ior={2.5} 
+          chromaticAberration={0.1} 
+          anisotropy={0.1} 
+          distortion={0.5} 
+          distortionScale={0.3} 
+          temporalDistortion={0.2} 
+          emissive="#8a2be2" 
+          emissiveIntensity={0.2} 
+        />
       </mesh>
-      <Sparkles count={40} scale={4} size={5} speed={0.3} color="#8a2be2" />
+      <Sparkles count={60} scale={5} size={6} speed={0.4} color="#8a2be2" />
     </group>
   )
 }
 
-// 3. Life/Music Model: Flowing Vinyl Record
+// 3. Life/Music Model: Chromed Infinity Ring
 function LifeMusicModel({ ...props }) {
   const ref = useRef()
   useFrame((state) => {
-    if(ref.current) ref.current.rotation.z = state.clock.elapsedTime * 0.5
+    if(ref.current) ref.current.rotation.z = state.clock.elapsedTime * 0.4
+    if(ref.current) ref.current.rotation.x = state.clock.elapsedTime * 0.1
   })
   return (
     <group ref={ref} {...props}>
-      {/* Record */}
       <mesh>
-        <cylinderGeometry args={[1.5, 1.5, 0.1, 64]} />
-        <meshStandardMaterial color="#111111" roughness={0.5} metalness={0.5} />
+        <torusKnotGeometry args={[1, 0.3, 200, 32]} />
+        <meshStandardMaterial color="#ffa500" metalness={1} roughness={0.1} emissive="#ff4500" emissiveIntensity={1.5} />
       </mesh>
-      {/* Glowing Center Label */}
-      <mesh position={[0, 0.06, 0]}>
-        <cylinderGeometry args={[0.5, 0.5, 0.12, 64]} />
-        <meshStandardMaterial color="#ffa500" emissive="#ff4500" emissiveIntensity={2} />
-      </mesh>
+      <Sparkles count={50} scale={4} size={5} speed={0.6} color="#ffa500" />
     </group>
   )
 }
@@ -83,9 +93,9 @@ function SceneContent() {
     if(lifeRef.current) lifeRef.current.position.y = THREE.MathUtils.lerp(lifeRef.current.position.y, -2 - offset * 12 + 8, delta * 2)
 
     const colors = [
-      new THREE.Color('#050505'), 
-      new THREE.Color('#100b1a'), 
-      new THREE.Color('#1a100a')  
+      new THREE.Color('#020205'), 
+      new THREE.Color('#0a0510'), 
+      new THREE.Color('#100805')  
     ]
     
     let targetColor = new THREE.Color()
@@ -100,14 +110,16 @@ function SceneContent() {
 
   return (
     <>
-      <color ref={bgRef} attach="background" args={['#050505']} />
-      <fog attach="fog" args={['#050505', 5, 15]} />
+      <color ref={bgRef} attach="background" args={['#020205']} />
+      <fog attach="fog" args={['#020205', 8, 20]} />
       
-      <ambientLight intensity={0.5} />
-      <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={3} castShadow color="#00ffcc" />
-      <pointLight position={[-10, -10, -10]} intensity={3} color="#8a2be2" />
+      <ambientLight intensity={0.2} />
+      <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={4} castShadow color="#00ffcc" />
+      <pointLight position={[-10, -10, -10]} intensity={4} color="#8a2be2" />
+      <pointLight position={[10, -10, 10]} intensity={2} color="#ffa500" />
       
-      <Environment preset="night" />
+      {/* Environment provides the reflections for the glass and metal */}
+      <Environment preset="city" />
 
       <group>
         <Float speed={2} rotationIntensity={1} floatIntensity={1}>
@@ -117,11 +129,12 @@ function SceneContent() {
         </Float>
       </group>
 
-      <EffectComposer multisampling={8}>
-        <DepthOfField focusDistance={0.01} focalLength={0.02} bokehScale={3} height={480} />
-        <Bloom luminanceThreshold={0.1} luminanceSmoothing={0.9} intensity={2} mipmapBlur />
+      <EffectComposer multisampling={16}>
+        <DepthOfField focusDistance={0.01} focalLength={0.02} bokehScale={4} height={480} />
+        <Bloom luminanceThreshold={0.1} luminanceSmoothing={0.9} intensity={2.5} mipmapBlur />
         <ChromaticAberration blendFunction={BlendFunction.NORMAL} offset={[0.0005, 0.0012]} radialModulation={false} modulationOffset={0} />
-        <Vignette eskil={false} offset={0.1} darkness={1.1} />
+        <Noise opacity={0.03} />
+        <Vignette eskil={false} offset={0.1} darkness={1.2} />
       </EffectComposer>
     </>
   )
@@ -147,11 +160,10 @@ function AudioController() {
     <div style={{ position: 'fixed', top: '20px', right: '20px', zIndex: 100 }}>
       <button 
         onClick={toggleAudio} 
-        style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid white', color: 'white', padding: '10px 20px', borderRadius: '20px', cursor: 'pointer', backdropFilter: 'blur(10px)' }}
+        style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.3)', color: 'white', padding: '12px 24px', borderRadius: '30px', cursor: 'pointer', backdropFilter: 'blur(10px)', fontFamily: 'Inter, sans-serif', letterSpacing: '0.1em', fontSize: '0.9rem' }}
       >
         {playing ? '🔇 Mute Ambient' : '🔊 Play Ambient'}
       </button>
-      {/* Royalty free ambient tech audio */}
       <audio ref={audioRef} loop>
         <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3" type="audio/mp3" />
       </audio>
@@ -159,40 +171,26 @@ function AudioController() {
   )
 }
 
-// --- YOUTUBE FETCH COMPONENT ---
+// --- API-LESS YOUTUBE GALLERY ---
 function VideoGallery() {
-  const [videos, setVideos] = useState([])
-  
-  // We will put your actual API Key and Channel ID here in Step 2
-  const API_KEY = "YOUR_YOUTUBE_API_KEY_HERE"
-  const CHANNEL_ID = "YOUR_CHANNEL_ID_HERE"
-
-  useEffect(() => {
-    // If you haven't added your key yet, don't try to fetch
-    if (API_KEY === "YOUR_YOUTUBE_API_KEY_HERE") return 
-
-    fetch(`https://www.googleapis.com/youtube/v3/search?key=${API_KEY}&channelId=${CHANNEL_ID}&order=date&maxResults=3&part=snippet`)
-      .then(res => res.json())
-      .then(data => {
-        if(data.items) setVideos(data.items)
-      })
-      .catch(err => console.error("Error fetching videos:", err))
-  }, [])
+  // DEMO VIDEOS: I set these up for you. To use your own later, 
+  // just replace the ID with your YouTube video ID (the part after "v=" in the URL).
+  const videos = [
+    { id: "jfKfPfyJRdk", title: "Coding Session: Deep Focus Flow" },
+    { id: "inpok4MKVLM", title: "Spiritual Connect: Inner Peace" },
+    { id: "WUvTyaaNkzs", title: "Life Journey: Tech & Beyond" }
+  ]
 
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '20px', marginTop: '30px' }}>
-      {videos.length === 0 && API_KEY === "YOUR_YOUTUBE_API_KEY_HERE" ? (
-        <p style={{ opacity: 0.5 }}>Add your YouTube API Key to load videos!</p>
-      ) : (
-        videos.map(video => (
-          <div key={video.id.videoId} style={{ width: '300px', background: 'rgba(255,255,255,0.05)', padding: '10px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)' }}>
-            <a href={`https://www.youtube.com/watch?v=${video.id.videoId}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'white' }}>
-              <img src={video.snippet.thumbnails.medium.url} alt={video.snippet.title} style={{ width: '100%', borderRadius: '5px' }} />
-              <p style={{ marginTop: '10px', fontSize: '0.9rem' }}>{video.snippet.title}</p>
-            </a>
-          </div>
-        ))
-      )}
+    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '24px', marginTop: '40px', maxWidth: '1000px' }}>
+      {videos.map(video => (
+        <div key={video.id} style={{ width: '300px', background: 'rgba(255,255,255,0.03)', padding: '12px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', transition: 'transform 0.3s ease', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+          <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'white' }}>
+            <img src={`https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`} alt={video.title} style={{ width: '100%', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)' }} />
+            <p style={{ marginTop: '12px', fontSize: '0.95rem', fontWeight: 500, opacity: 0.9 }}>{video.title}</p>
+          </a>
+        </div>
+      ))}
     </div>
   )
 }
@@ -204,27 +202,27 @@ function Overlay() {
       <div style={{ position: 'relative' }}>
         
         <section style={{ height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-          <h1 style={{ fontSize: 'clamp(2rem, 8vw, 6rem)', margin: 0, fontWeight: 800, letterSpacing: '-0.05em', color: 'white', textTransform: 'uppercase' }}>Coding_Momentumm</h1>
-          <p style={{ fontSize: 'clamp(1rem, 2vw, 1.5rem)', opacity: 0.8, color: '#00ffcc', letterSpacing: '0.2em', marginTop: '10px' }}>Where Logic Meets Soul</p>
+          <h1 style={{ fontSize: 'clamp(2.5rem, 10vw, 7rem)', margin: 0, fontWeight: 800, letterSpacing: '-0.05em', color: 'white', textTransform: 'uppercase' }}>Coding_Momentumm</h1>
+          <p style={{ fontSize: 'clamp(1rem, 2vw, 1.5rem)', opacity: 0.7, color: '#00ffcc', letterSpacing: '0.3em', marginTop: '10px', textTransform: 'uppercase' }}>Where Logic Meets Soul</p>
         </section>
 
         <section style={{ height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', paddingLeft: '10vw', paddingRight: '40vw' }}>
-          <h2 style={{ fontSize: 'clamp(1.5rem, 5vw, 4rem)', color: '#00ffcc', textShadow: '0 0 20px rgba(0,255,204,0.5)' }}>The Code</h2>
-          <p style={{ fontSize: 'clamp(1rem, 1.5vw, 1.2rem)', color: 'white', lineHeight: 1.5 }}>
+          <h2 style={{ fontSize: 'clamp(2rem, 6vw, 5rem)', color: '#00ffcc', textShadow: '0 0 30px rgba(0,255,204,0.6)', margin: 0 }}>The Code</h2>
+          <p style={{ fontSize: 'clamp(1rem, 1.5vw, 1.3rem)', color: 'rgba(255,255,255,0.8)', lineHeight: 1.6, marginTop: '20px' }}>
             Building logic, breaking boundaries. Dive into tutorials, web development, and the architecture of the digital world. Syntax becomes poetry.
           </p>
         </section>
 
         <section style={{ height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-end', paddingRight: '10vw', paddingLeft: '40vw', textAlign: 'right' }}>
-          <h2 style={{ fontSize: 'clamp(1.5rem, 5vw, 4rem)', color: '#8a2be2', textShadow: '0 0 20px rgba(138,43,226,0.5)' }}>The Spirit</h2>
-          <p style={{ fontSize: 'clamp(1rem, 1.5vw, 1.2rem)', color: 'white', lineHeight: 1.5 }}>
+          <h2 style={{ fontSize: 'clamp(2rem, 6vw, 5rem)', color: '#8a2be2', textShadow: '0 0 30px rgba(138,43,226,0.6)', margin: 0 }}>The Spirit</h2>
+          <p style={{ fontSize: 'clamp(1rem, 1.5vw, 1.3rem)', color: 'rgba(255,255,255,0.8)', lineHeight: 1.6, marginTop: '20px' }}>
             Beyond the screen lies the mind. Explore spirituality, mindfulness, and the deeper frequencies of life. Connect with the universe within.
           </p>
         </section>
 
         <section style={{ height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', paddingLeft: '20vw', paddingRight: '20vw', textAlign: 'center' }}>
-          <h2 style={{ fontSize: 'clamp(1.5rem, 5vw, 4rem)', color: '#ffa500', textShadow: '0 0 20px rgba(255,165,0,0.5)' }}>The Journey</h2>
-          <p style={{ fontSize: 'clamp(1rem, 1.5vw, 1.2rem)', color: 'white', lineHeight: 1.5 }}>
+          <h2 style={{ fontSize: 'clamp(2rem, 6vw, 5rem)', color: '#ffa500', textShadow: '0 0 30px rgba(255,165,0,0.6)', margin: 0 }}>The Journey</h2>
+          <p style={{ fontSize: 'clamp(1rem, 1.5vw, 1.3rem)', color: 'rgba(255,255,255,0.8)', lineHeight: 1.6, marginTop: '20px' }}>
             Real-life experiences, lessons learned, and stories that shape who we are. This is the momentum of life, flowing endlessly forward.
           </p>
           
@@ -242,7 +240,7 @@ export default function App() {
   return (
     <>
       <AudioController />
-      <Canvas camera={{ position: [0, 0, 5], fov: 45 }} dpr={[1, 2]}>
+      <Canvas camera={{ position: [0, 0, 5], fov: 45 }} dpr={[1, 2]} gl={{ antialias: true }}>
         <ScrollControls pages={4} damping={0.2} style={{ width: '100%', height: '100%' }}>
           <SceneContent />
           <Overlay />

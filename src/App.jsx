@@ -228,13 +228,20 @@ function SplashScreen({ onEnter }) {
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#020205', zIndex: 1000, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', transition: 'opacity 1s ease, visibility 1s ease' }}>
       
-      {/* LOGO IMAGE HERE */}
-      {/* If you uploaded logo.png to your repo, it will show here. */}
+        {/* LOGO IMAGE - NOW A GLOWING CIRCULAR AURA */}
       <img 
         src="/logo.png" 
         alt="Coding_Momentumm Logo" 
-        style={{ width: '120px', height: '120px', marginBottom: '30px', filter: 'drop-shadow(0 0 20px rgba(0,255,204,0.5))' }}
-        // Added onError fallback just in case the image isn't named logo.png
+        style={{ 
+          width: '180px', 
+          height: '180px', 
+          marginBottom: '40px', 
+          borderRadius: '50%', // Makes it a perfect circle
+          objectFit: 'cover', // Prevents the photo from stretching
+          border: '2px solid rgba(255,255,255,0.2)', // Subtle glass-like border
+          boxShadow: '0 0 60px rgba(138,43,226,0.4), inset 0 0 30px rgba(0,0,0,0.5)', // Glowing purple aura matching the spiritual theme
+          filter: 'brightness(1.1) contrast(1.1)' // Slightly enhances the photo colors
+        }}
         onError={(e) => { e.target.style.display = 'none' }} 
       />
 

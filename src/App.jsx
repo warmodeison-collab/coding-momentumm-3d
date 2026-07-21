@@ -1,37 +1,38 @@
-import React, { useRef, useMemo, useState, useEffect } from 'react'
+import React, { useRef, useMemo, useState, useEffect, Suspense } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { ScrollControls, Scroll, Environment, Float, MeshTransmissionMaterial, useScroll, Sparkles, MeshWobbleMaterial } from '@react-three/drei'
 import { EffectComposer, Bloom, ChromaticAberration, DepthOfField, Vignette, Noise } from '@react-three/postprocessing'
 import { BlendFunction } from 'postprocessing'
 import * as THREE from 'three'
 
-// --- HYPER-REALISTIC 3D MODELS ---
+// --- HYPER-REALISTIC & OPTIMIZED 3D MODELS ---
 
-// 1. Coding Model: Iridescent Tech Core
+// 1. Coding Model
 function CodingModel({ ...props }) {
   const ref = useRef()
   useFrame((state) => {
     if(ref.current) {
-      ref.current.rotation.y = state.clock.elapsedTime * 0.5
-      ref.current.rotation.x = state.clock.elapsedTime * 0.2
+      ref.current.rotation.y = state.clock.elapsedTime * 0.4
+      ref.current.rotation.x = state.clock.elapsedTime * 0.15
     }
   })
   return (
     <group ref={ref} {...props}>
       <mesh>
-        <icosahedronGeometry args={[1, 4]} />
-        <MeshWobbleMaterial color="#00ffcc" metalness={1} roughness={0.05} emissive="#003322" emissiveIntensity={1} factor={2} speed={1} />
+        {/* Reduced poly count for smoothness */}
+        <icosahedronGeometry args={[1, 2]} />
+        <MeshWobbleMaterial color="#00ffcc" metalness={1} roughness={0.05} emissive="#003322" emissiveIntensity={1} factor={1.5} speed={1} />
       </mesh>
-      <Sparkles count={80} scale={4} size={4} speed={0.5} color="#00ffcc" />
+      <Sparkles count={30} scale={4} size={4} speed={0.4} color="#00ffcc" />
     </group>
   )
 }
 
-// 2. Spiritual Model: Real Glass Ethereal Crystal
+// 2. Spiritual Model: Optimized Glass Crystal
 function SpiritualModel({ ...props }) {
   const ref = useRef()
   useFrame((state) => {
-    if(ref.current) ref.current.rotation.y = state.clock.elapsedTime * 0.3
+    if(ref.current) ref.current.rotation.y = state.clock.elapsedTime * 0.2
   })
   return (
     <group ref={ref} {...props}>
@@ -49,33 +50,36 @@ function SpiritualModel({ ...props }) {
           distortionScale={0.3} 
           temporalDistortion={0.2} 
           emissive="#8a2be2" 
-          emissiveIntensity={0.2} 
+          emissiveIntensity={0.2}
+          samples={4} // Massively optimized for speed
+          resolution={128} 
         />
       </mesh>
-      <Sparkles count={60} scale={5} size={6} speed={0.4} color="#8a2be2" />
+      <Sparkles count={25} scale={5} size={6} speed={0.3} color="#8a2be2" />
     </group>
   )
 }
 
-// 3. Life/Music Model: Chromed Infinity Ring
+// 3. Life/Music Model
 function LifeMusicModel({ ...props }) {
   const ref = useRef()
   useFrame((state) => {
-    if(ref.current) ref.current.rotation.z = state.clock.elapsedTime * 0.4
+    if(ref.current) ref.current.rotation.z = state.clock.elapsedTime * 0.3
     if(ref.current) ref.current.rotation.x = state.clock.elapsedTime * 0.1
   })
   return (
     <group ref={ref} {...props}>
       <mesh>
-        <torusKnotGeometry args={[1, 0.3, 200, 32]} />
+        {/* Reduced segments for smoothness */}
+        <torusKnotGeometry args={[1, 0.3, 100, 16]} />
         <meshStandardMaterial color="#ffa500" metalness={1} roughness={0.1} emissive="#ff4500" emissiveIntensity={1.5} />
       </mesh>
-      <Sparkles count={50} scale={4} size={5} speed={0.6} color="#ffa500" />
+      <Sparkles count={20} scale={4} size={5} speed={0.5} color="#ffa500" />
     </group>
   )
 }
 
-// --- SCENE MANAGEMENT ---
+// --- SCENE MANAGEMENT (BUTTERY SMOOTH SCROLL) ---
 function SceneContent() {
   const scroll = useScroll()
   const codingRef = useRef()
@@ -86,9 +90,10 @@ function SceneContent() {
   useFrame((state, delta) => {
     const offset = scroll.offset
     
-    if(codingRef.current) codingRef.current.position.y = THREE.MathUtils.lerp(codingRef.current.position.y, 2 - offset * 12, delta * 2)
-    if(spiritRef.current) spiritRef.current.position.y = THREE.MathUtils.lerp(spiritRef.current.position.y, 0 - offset * 12 + 4, delta * 2)
-    if(lifeRef.current) lifeRef.current.position.y = THREE.MathUtils.lerp(lifeRef.current.position.y, -2 - offset * 12 + 8, delta * 2)
+    // Using MathUtils.damp for framerate-independent smooth scrolling
+    if(codingRef.current) codingRef.current.position.y = THREE.MathUtils.damp(codingRef.current.position.y, 2 - offset * 12, 4, delta)
+    if(spiritRef.current) spiritRef.current.position.y = THREE.MathUtils.damp(spiritRef.current.position.y, 0 - offset * 12 + 4, 4, delta)
+    if(lifeRef.current) lifeRef.current.position.y = THREE.MathUtils.damp(lifeRef.current.position.y, -2 - offset * 12 + 8, 4, delta)
 
     const colors = [
       new THREE.Color('#020205'), 
@@ -103,8 +108,7 @@ function SceneContent() {
       targetColor.lerpColors(colors[1], colors[2], (offset - 0.5) * 2)
     }
     
-    // BUG FIXED HERE: bgRef.current is already the color object
-    if(bgRef.current) bgRef.current.lerp(targetColor, delta)
+    if(bgRef.current) bgRef.current.lerp(targetColor, delta * 0.5)
   })
 
   return (
@@ -119,48 +123,36 @@ function SceneContent() {
       
       <Environment preset="city" />
 
-      <group>
+      <Suspense fallback={null}>
         <Float speed={2} rotationIntensity={1} floatIntensity={1}>
           <CodingModel ref={codingRef} />
           <SpiritualModel ref={spiritRef} />
           <LifeMusicModel ref={lifeRef} />
         </Float>
-      </group>
+      </Suspense>
 
-      <EffectComposer multisampling={16}>
-        <DepthOfField focusDistance={0.01} focalLength={0.02} bokehScale={4} height={480} />
-        <Bloom luminanceThreshold={0.1} luminanceSmoothing={0.9} intensity={2.5} mipmapBlur />
+      {/* Optimized Post-Processing for 60fps */}
+      <EffectComposer multisampling={4}>
+        <DepthOfField focusDistance={0.01} focalLength={0.02} bokehScale={3} height={480} />
+        <Bloom luminanceThreshold={0.2} luminanceSmoothing={0.9} intensity={1.5} mipmapBlur />
         <ChromaticAberration blendFunction={BlendFunction.NORMAL} offset={[0.0005, 0.0012]} radialModulation={false} modulationOffset={0} />
-        <Noise opacity={0.03} />
+        <Noise opacity={0.02} />
         <Vignette eskil={false} offset={0.1} darkness={1.2} />
       </EffectComposer>
     </>
   )
 }
 
-// --- AUDIO CONTROLLER ---
-function AudioController() {
-  const [playing, setPlaying] = useState(false)
-  const audioRef = useRef(null)
-
-  const toggleAudio = () => {
-    if (audioRef.current) {
-      if (playing) {
-        audioRef.current.pause()
-      } else {
-        audioRef.current.play()
-      }
-      setPlaying(!playing)
-    }
-  }
-
+// --- AUDIO CONTROLLER (Now with Mute/Unmute) ---
+function AudioController({ audioRef, isMuted, toggleMute }) {
   return (
-    <div style={{ position: 'fixed', top: '20px', right: '20px', zIndex: 100 }}>
+    <div style={{ position: 'fixed', bottom: '20px', right: '20px', zIndex: 100 }}>
       <button 
-        onClick={toggleAudio} 
-        style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.3)', color: 'white', padding: '12px 24px', borderRadius: '30px', cursor: 'pointer', backdropFilter: 'blur(10px)', fontFamily: 'Inter, sans-serif', letterSpacing: '0.1em', fontSize: '0.9rem' }}
+        onClick={toggleMute} 
+        style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.3)', color: 'white', padding: '12px', borderRadius: '50%', cursor: 'pointer', backdropFilter: 'blur(10px)', fontFamily: 'Inter, sans-serif', fontSize: '1.2rem', width: '48px', height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        title={isMuted ? "Unmute" : "Mute"}
       >
-        {playing ? '🔇 Mute Ambient' : '🔊 Play Ambient'}
+        {isMuted ? '🔇' : '🔊'}
       </button>
       <audio ref={audioRef} loop>
         <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3" type="audio/mp3" />
@@ -169,7 +161,7 @@ function AudioController() {
   )
 }
 
-// --- API-LESS YOUTUBE GALLERY ---
+// --- YOUTUBE GALLERY ---
 function VideoGallery() {
   const videos = [
     { id: "jfKfPfyJRdk", title: "Coding Session: Deep Focus Flow" },
@@ -180,7 +172,7 @@ function VideoGallery() {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '24px', marginTop: '40px', maxWidth: '1000px' }}>
       {videos.map(video => (
-        <div key={video.id} style={{ width: '300px', background: 'rgba(255,255,255,0.03)', padding: '12px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', transition: 'transform 0.3s ease', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+        <div key={video.id} style={{ width: '300px', background: 'rgba(255,255,255,0.03)', padding: '12px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
           <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'white' }}>
             <img src={`https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`} alt={video.title} style={{ width: '100%', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)' }} />
             <p style={{ marginTop: '12px', fontSize: '0.95rem', fontWeight: 500, opacity: 0.9 }}>{video.title}</p>
@@ -231,16 +223,77 @@ function Overlay() {
   )
 }
 
+// --- SPLASH SCREEN (For Music & Logo) ---
+function SplashScreen({ onEnter }) {
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: '#020205', zIndex: 1000, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', transition: 'opacity 1s ease, visibility 1s ease' }}>
+      
+      {/* LOGO IMAGE HERE */}
+      {/* If you uploaded logo.png to your repo, it will show here. */}
+      <img 
+        src="/logo.png" 
+        alt="Coding_Momentumm Logo" 
+        style={{ width: '120px', height: '120px', marginBottom: '30px', filter: 'drop-shadow(0 0 20px rgba(0,255,204,0.5))' }}
+        // Added onError fallback just in case the image isn't named logo.png
+        onError={(e) => { e.target.style.display = 'none' }} 
+      />
+
+      <h1 style={{ color: 'white', fontSize: '2rem', marginBottom: '40px', letterSpacing: '0.2em', textTransform: 'uppercase' }}>Coding_Momentumm</h1>
+      
+      <button 
+        onClick={onEnter} 
+        style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.5)', color: 'white', padding: '15px 40px', borderRadius: '30px', cursor: 'pointer', backdropFilter: 'blur(10px)', fontFamily: 'Inter, sans-serif', letterSpacing: '0.2em', fontSize: '1rem', textTransform: 'uppercase', transition: 'all 0.3s ease' }}
+        onMouseEnter={(e) => e.target.style.background = 'rgba(255,255,255,0.1)'}
+        onMouseLeave={(e) => e.target.style.background = 'transparent'}
+      >
+        Enter Experience
+      </button>
+    </div>
+  )
+}
+
+// --- MAIN APP ---
 export default function App() {
+  const [hasEntered, setHasEntered] = useState(false)
+  const [isMuted, setIsMuted] = useState(false)
+  const audioRef = useRef(null)
+
+  const handleEnter = () => {
+    setHasEntered(true)
+    // Start music immediately upon entering
+    if (audioRef.current) {
+      audioRef.current.volume = 0.5
+      audioRef.current.play()
+    }
+  }
+
+  const toggleMute = () => {
+    if (audioRef.current) {
+      if (isMuted) {
+        audioRef.current.play()
+      } else {
+        audioRef.current.pause()
+      }
+      setIsMuted(!isMuted)
+    }
+  }
+
   return (
     <>
-      <AudioController />
-      <Canvas camera={{ position: [0, 0, 5], fov: 45 }} dpr={[1, 2]} gl={{ antialias: true }}>
-        <ScrollControls pages={4} damping={0.2} style={{ width: '100%', height: '100%' }}>
-          <SceneContent />
-          <Overlay />
-        </ScrollControls>
-      </Canvas>
+      {/* Splash screen fades out when hasEntered is true */}
+      {!hasEntered && <SplashScreen onEnter={handleEnter} />}
+      
+      {hasEntered && (
+        <>
+          <AudioController audioRef={audioRef} isMuted={isMuted} toggleMute={toggleMute} />
+          <Canvas camera={{ position: [0, 0, 5], fov: 45 }} dpr={[1, 1.5]} gl={{ antialias: true, powerPreference: 'high-performance' }}>
+            <ScrollControls pages={4} damping={0.5} style={{ width: '100%', height: '100%' }}>
+              <SceneContent />
+              <Overlay />
+            </ScrollControls>
+          </Canvas>
+        </>
+      )}
     </>
   )
 }

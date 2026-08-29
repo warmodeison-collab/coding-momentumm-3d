@@ -1,8 +1,11 @@
 import React, { useRef, useState, useEffect, useMemo } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Canvas, useFrame } from '@react-three/fiber'
 import { Environment, ContactShadows, RoundedBox, Html } from '@react-three/drei'
 import { useNavigate } from 'react-router-dom'
 import * as THREE from 'three'
+
+// Physics easing for realistic page turn speed
+const easeInOutQuad = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 // --- HELPER: Generate Realistic Page Textures ---
 function createPageTexture(title, paragraphs, pageNum) {
@@ -14,7 +17,7 @@ function createPageTexture(title, paragraphs, pageNum) {
   ctx.fillStyle = '#F4ECD8'
   ctx.fillRect(0, 0, 512, 768)
   
-  // Subtle Paper Grain / Aging spots
+  // Subtle Paper Grain
   for(let i=0; i<50; i++) {
     ctx.fillStyle = `rgba(160, 130, 90, ${Math.random() * 0.05})`
     ctx.fillRect(Math.random() * 512, Math.random() * 768, Math.random() * 20, Math.random() * 20)
@@ -28,7 +31,6 @@ function createPageTexture(title, paragraphs, pageNum) {
   ctx.font = '20px Georgia'
   let y = 140
   paragraphs.forEach(p => {
-    // Simple word wrap
     const words = p.split(' ')
     let line = ''
     for(let i = 0; i < words.length; i++) {
@@ -50,25 +52,87 @@ function createPageTexture(title, paragraphs, pageNum) {
   ctx.fillText(pageNum, 256, 730)
 
   const texture = new THREE.CanvasTexture(canvas)
-  texture.anisotropy = 16 // Keeps text sharp at angles
+  texture.anisotropy = 16
   return texture
 }
 
 // --- 3D BOOK COMPONENT ---
 function RealisticBook({ pageIndex, setPageIndex, pages }) {
   const coverRef = useRef()
-  const targetRotation = useRef(0)
-  
-  // Left and Right page textures based on current index
+  const [isFlipping, setIsFlipping] = useState(false)
+  const flipDirection = useRef(0)
+  const flipProgress = useRef(0)
+
+  // Pre-calculate all textures for current, next, and previous pages
   const leftTexture = useMemo(() => createPageTexture(pages[pageIndex].title, pages[pageIndex].left, (pageIndex*2)+1), [pageIndex])
   const rightTexture = useMemo(() => createPageTexture(pages[pageIndex].title, pages[pageIndex].right, (pageIndex*2)+2), [pageIndex])
+  
+  const prevRightTexture = useMemo(() => {
+    if (pageIndex > 0) return createPageTexture(pages[pageIndex-1].title, pages[pageIndex-1].right, ((pageIndex-1)*2)+2)
+    return null
+  }, [pageIndex, pages])
 
-  useFrame((state, delta) => {
-    // Subtle floating animation
+  const nextLeftTexture = useMemo(() => {
+    if (pageIndex < pages.length - 1) return createPageTexture(pages[pageIndex+1].title, pages[pageIndex+1].left, ((pageIndex+1)*2)+1)
+    return null
+  }, [pageIndex, pages])
+
+  const handleNext = () => {
+    if (isFlipping || pageIndex >= pages.length - 1) return
+    flipDirection.current = 1
+    flipProgress.current = 0
+    setIsFlipping(true)
+  }
+
+  const handlePrev = () => {
+    if (isFlipping || pageIndex <= 0) return
+    flipDirection.current = -1
+    flipProgress.current = 0
+    setIsFlipping(true)
+  }
+
+  useFrame((_, delta) => {
+    if (isFlipping) {
+      // Animate the flip over ~0.4 seconds
+      flipProgress.current += delta * 2.5
+      if (flipProgress.current >= 1) {
+        flipProgress.current = 0
+        setIsFlipping(false)
+        setPageIndex(prev => prev + flipDirection.current)
+      }
+    }
+    
+    // Subtle idle floating animation
     if(coverRef.current) {
-      coverRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.5) * 0.02
+      coverRef.current.position.y = Math.sin(_.clock.elapsedTime * 0.5) * 0.02
     }
   })
+
+  // Calculate physics for the currently flipping page
+  let flipRotationY = 0
+  let yPosition = 0
+  let lift = 0
+  let flipFrontTexture = null
+  let flipBackTexture = null
+
+  if (isFlipping) {
+    const progress = easeInOutQuad(flipProgress.current)
+    lift = Math.sin(flipProgress.current * Math.PI) * 0.1 // Page arcs upwards
+    
+    if (flipDirection.current === 1) {
+      // Forward Flip: Right to Left
+      flipRotationY = -Math.PI * progress
+      yPosition = 0.02 - (0.04 * progress) // Lowers onto the left stack
+      flipFrontTexture = rightTexture
+      flipBackTexture = nextLeftTexture
+    } else {
+      // Backward Flip: Left to Right
+      flipRotationY = -Math.PI + (Math.PI * progress)
+      yPosition = -0.02 + (0.04 * progress) // Lifts from left, lowers onto right
+      flipBackTexture = leftTexture
+      flipFrontTexture = prevRightTexture
+    }
+  }
 
   return (
     <group rotation={[-0.1, 0, 0]} position={[0, 0, 0]}>
@@ -78,24 +142,19 @@ function RealisticBook({ pageIndex, setPageIndex, pages }) {
         <meshStandardMaterial color="#F4ECD8" roughness={1} />
       </RoundedBox>
 
-      {/* LEFT BACK COVER (Leather) */}
-      <RoundedBox args={[3.3, 0.1, 2.3]} radius={0.05} smoothness={5} position={[-0.05, -0.45, 0]}>
+      {/* BOTTOM COVER (Leather) */}
+      <RoundedBox args={[3.3, 0.1, 2.3]} radius={0.05} smoothness={5} position={[0, -0.45, 0]}>
         <meshPhysicalMaterial color="#5C2E0E" roughness={0.8} clearcoat={0.2} clearcoatRoughness={0.8} />
       </RoundedBox>
 
-      {/* RIGHT FRONT COVER (Leather) */}
-      <RoundedBox args={[3.3, 0.1, 2.3]} radius={0.05} smoothness={5} position={[0.05, 0.45, 0]} ref={coverRef}>
-        <meshPhysicalMaterial color="#5C2E0E" roughness={0.8} clearcoat={0.2} clearcoatRoughness={0.8} />
-      </RoundedBox>
-
-      {/* LEFT PAGE SURFACE (Textured) */}
-      <mesh position={[-0.8, -0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      {/* LEFT PAGE SURFACE (Static) */}
+      <mesh position={[-0.8, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[1.4, 2]} />
         <meshStandardMaterial map={leftTexture} roughness={0.95} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* RIGHT PAGE SURFACE (Textured) */}
-      <mesh position={[0.8, -0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      {/* RIGHT PAGE SURFACE (Static) */}
+      <mesh position={[0.8, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[1.4, 2]} />
         <meshStandardMaterial map={rightTexture} roughness={0.95} side={THREE.DoubleSide} />
       </mesh>
@@ -106,11 +165,29 @@ function RealisticBook({ pageIndex, setPageIndex, pages }) {
         <meshStandardMaterial color="#C4A265" metalness={0.8} roughness={0.3} />
       </mesh>
 
+      {/* THE FLIPPING PAGE (Only renders during animation) */}
+      {isFlipping && (
+        <group rotation={[0, flipRotationY, 0]} position={[0, yPosition + lift, 0]}>
+          <group position={[0.7, 0, 0]}>
+            {/* Front Face */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[1.4, 2]} />
+              <meshStandardMaterial map={flipFrontTexture} roughness={0.95} side={THREE.FrontSide} />
+            </mesh>
+            {/* Back Face */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[1.4, 2]} />
+              <meshStandardMaterial map={flipBackTexture} roughness={0.95} side={THREE.BackSide} />
+            </mesh>
+          </group>
+        </group>
+      )}
+
       {/* UI CONTROLS */}
       <Html position={[0, -1.5, 0]} center>
         <div style={{ display: 'flex', gap: '20px', transform: 'translateY(40px)' }}>
-          <button onClick={() => setPageIndex(Math.max(0, pageIndex - 1))} style={{ padding: '8px 20px', background: 'rgba(255,251,245,0.8)', border: '1px solid #5C4033', color: '#5C4033', borderRadius: '5px', cursor: 'pointer', fontFamily: 'Georgia, serif' }}>← Previous</button>
-          <button onClick={() => setPageIndex(Math.min(pages.length - 1, pageIndex + 1))} style={{ padding: '8px 20px', background: 'rgba(92,46,14,0.9)', border: '1px solid #5C4033', color: '#F4ECD8', borderRadius: '5px', cursor: 'pointer', fontFamily: 'Georgia, serif' }}>Next Page →</button>
+          <button onClick={handlePrev} style={{ padding: '8px 20px', background: 'rgba(255,251,245,0.8)', border: '1px solid #5C4033', color: '#5C4033', borderRadius: '5px', cursor: 'pointer', fontFamily: 'Georgia, serif' }}>← Previous</button>
+          <button onClick={handleNext} style={{ padding: '8px 20px', background: 'rgba(92,46,14,0.9)', border: '1px solid #5C4033', color: '#F4ECD8', borderRadius: '5px', cursor: 'pointer', fontFamily: 'Georgia, serif' }}>Next Page →</button>
         </div>
       </Html>
 
@@ -169,22 +246,14 @@ export default function BookReader() {
       </button>
 
       <Canvas shadows camera={{ position: [0, 5, 5], fov: 35 }} dpr={[1, 2]}>
-        {/* Warm Ambient Lighting */}
         <ambientLight intensity={0.4} color="#fff4e6" />
-        
-        {/* Sun-like Spot Light casting shadows */}
         <spotLight position={[5, 8, 2]} angle={0.4} penumbra={1} intensity={1.5} castShadow color="#ffeacd" />
-        
-        {/* Realistic Environment Reflections */}
         <Environment preset="apartment" />
 
-        {/* The 3D Book */}
         <RealisticBook pageIndex={pageIndex} setPageIndex={setPageIndex} pages={bookPages} />
 
-        {/* Soft Contact Shadow beneath the book */}
         <ContactShadows position={[0, -0.6, 0]} opacity={0.6} scale={10} blur={2.5} far={4} color="#5C2E0E" />
         
-        {/* The Desk Surface */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.6, 0]} receiveShadow>
           <planeGeometry args={[20, 20]} />
           <meshStandardMaterial color="#F5E6DA" roughness={1} />

@@ -10,7 +10,7 @@ html, body, #root {
   width: 100%;
   height: 100%;
   background-color: #050505;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter, sans-serif;
   overflow: hidden; 
   color: white;
 }
@@ -19,11 +19,23 @@ canvas {
   touch-action: none;
 }
 
+/* ONLY hide the cursor on the 3D Homepage */
 @media (hover: hover) and (pointer: fine) {
-  * { cursor: none !important; }
+  .main-3d-app * {
+    cursor: none !important;
+  }
 }
 
 /* --- BOOK STYLES --- */
+
+/* Bring back the normal cursor for the book reader */
+.book-reader-wrapper * {
+  cursor: auto !important;
+}
+
+.book-reader-wrapper button {
+  cursor: pointer !important;
+}
 
 /* Force the book wrapper to not clip the 3D edges */
 .stf__parent {
@@ -31,16 +43,19 @@ canvas {
   overflow: visible !important;
 }
 
-/* Ensure pages render solid backgrounds and don't disappear */
-.stf__block {
-  background-color: transparent !important;
+.stf__item {
+  z-index: 10 !important;
 }
 
+/* Ensure pages render solid backgrounds and text is visible */
 .book-page {
   background-color: #FFFBF5 !important;
+  color: #5C4033 !important;
   border-left: 1px solid rgba(139, 69, 19, 0.1);
   overflow: hidden !important;
   box-shadow: inset 5px 0 15px rgba(0,0,0,0.1) !important;
+  box-sizing: border-box !important;
+  padding: 30px !important;
 }
 
 .book-cover-page {

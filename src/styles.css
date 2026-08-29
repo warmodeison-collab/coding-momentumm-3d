@@ -23,16 +23,32 @@ canvas {
   * { cursor: none !important; }
 }
 
-/* Book Styles */
-.book-shadow {
-  box-shadow: 0 0 50px rgba(139, 69, 19, 0.2);
+/* --- BOOK STYLES --- */
+
+/* Force the book wrapper to not clip the 3D edges */
+.stf__parent {
+  perspective: 2000px !important;
+  overflow: visible !important;
+}
+
+/* Ensure pages render solid backgrounds and don't disappear */
+.stf__block {
+  background-color: transparent !important;
 }
 
 .book-page {
-  background-color: #FFFBF5;
+  background-color: #FFFBF5 !important;
   border-left: 1px solid rgba(139, 69, 19, 0.1);
+  overflow: hidden !important;
+  box-shadow: inset 5px 0 15px rgba(0,0,0,0.1) !important;
 }
 
 .book-cover-page {
-  box-shadow: 0 0 20px rgba(0,0,0,0.3);
+  background-color: #8B4513 !important;
+  box-shadow: 0 0 20px rgba(0,0,0,0.3) !important;
+  overflow: hidden !important;
+}
+
+.book-shadow {
+  box-shadow: 0 0 50px rgba(139, 69, 19, 0.2);
 }

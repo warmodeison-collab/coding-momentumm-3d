@@ -13,8 +13,14 @@ html, body, #root {
   font-family: 'Inter', sans-serif;
   overflow: hidden; 
   color: white;
+  cursor: none; /* HIDES THE DEFAULT CURSOR */
 }
 
 canvas {
   touch-action: none;
+  cursor: none; /* HIDES CURSOR ON 3D CANVAS */
+}
+
+a, button {
+  cursor: none; /* HIDES CURSOR ON LINKS/BUTTONS */
 }

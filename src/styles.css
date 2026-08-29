@@ -19,9 +19,16 @@ canvas {
   touch-action: none;
 }
 
-/* ONLY hide the cursor on devices that have a mouse (PC/Mac) */
 @media (hover: hover) and (pointer: fine) {
-  * {
-    cursor: none !important;
-  }
+  * { cursor: none !important; }
+}
+
+/* Book Styles */
+.book-shadow {
+  box-shadow: 0 0 50px rgba(138, 43, 226, 0.2);
+}
+
+.book-page {
+  background-color: #0a0510;
+  border-left: 1px solid rgba(255,255,255,0.05);
 }

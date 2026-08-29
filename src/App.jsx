@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useState, useEffect, Suspense } from 'react'
+import React, { useRef, useState, useEffect, Suspense } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ScrollControls, Scroll, Environment, Float, MeshTransmissionMaterial, useScroll, Sparkles, MeshWobbleMaterial } from '@react-three/drei'
 import { EffectComposer, Bloom, ChromaticAberration, DepthOfField, Vignette, Noise } from '@react-three/postprocessing'
@@ -109,7 +109,7 @@ function SpiritualModel({ isMobile, ...props }) {
       <mesh onClick={handleClick} onPointerOver={() => setHovered(true)} onPointerOut={() => setHovered(false)} scale={hovered ? 1.1 : 1}>
         <octahedronGeometry args={[1.5, 0]} />
         {isMobile ? (
-          <meshStandardMaterial color="#8a2be2" emissive="#4b0082" emissiveIntensity={burst ? 3 : 0.5} roughness={0.1} metalness={0.8} transparent opacity={0.8} />
+          <meshStandardMaterial color="#8a2be2" emissive="#4b0082" emissiveIntensity={burst ? 3 : 0.5} roughness={0.1} metalness={0.8} transparent={true} opacity={0.8} />
         ) : (
           <MeshTransmissionMaterial color="#ffffff" transmission={1} thickness={2} roughness={0} ior={2.5} chromaticAberration={0.1} anisotropy={0.1} distortion={0.5} distortionScale={0.3} temporalDistortion={0.2} emissive="#8a2be2" emissiveIntensity={burst ? 3 : 0.2} samples={4} resolution={128} />
         )}

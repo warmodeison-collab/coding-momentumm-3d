@@ -109,10 +109,8 @@ function SpiritualModel({ isMobile, ...props }) {
       <mesh onClick={handleClick} onPointerOver={() => setHovered(true)} onPointerOut={() => setHovered(false)} scale={hovered ? 1.1 : 1}>
         <octahedronGeometry args={[1.5, 0]} />
         {isMobile ? (
-          // Mobile fallback: Cheaper glowing glass
           <meshStandardMaterial color="#8a2be2" emissive="#4b0082" emissiveIntensity={burst ? 3 : 0.5} roughness={0.1} metalness={0.8} transparent opacity={0.8} />
         ) : (
-          // Desktop: Hyper-realistic glass
           <MeshTransmissionMaterial color="#ffffff" transmission={1} thickness={2} roughness={0} ior={2.5} chromaticAberration={0.1} anisotropy={0.1} distortion={0.5} distortionScale={0.3} temporalDistortion={0.2} emissive="#8a2be2" emissiveIntensity={burst ? 3 : 0.2} samples={4} resolution={128} />
         )}
       </mesh>
@@ -175,7 +173,6 @@ function SceneContent({ isMobile }) {
       <pointLight position={[-10, -10, -10]} intensity={4} color="#8a2be2" />
       <pointLight position={[10, -10, 10]} intensity={2} color="#ffa500" />
       
-      {/* Mobile doesn't use heavy Environment maps */}
       {!isMobile && <Environment preset="city" />}
 
       <Suspense fallback={null}>
@@ -260,7 +257,6 @@ function Overlay() {
 // --- SPLASH SCREEN ---
 function SplashScreen({ onEnter }) {
   const openBook = () => {
-    // Opens the book in a new tab using the hash router
     window.open('#/book', '_blank'); 
   }
 
@@ -283,7 +279,6 @@ function SplashScreen({ onEnter }) {
           Enter 3D Experience
         </button>
         
-        {/* NEW: Open Book Button */}
         <button 
           onClick={openBook} 
           style={{ background: 'transparent', border: '1px solid #8a2be2', color: '#8a2be2', padding: '12px 30px', borderRadius: '30px', backdropFilter: 'blur(10px)', fontFamily: 'Inter, sans-serif', letterSpacing: '0.2em', fontSize: '0.9rem', textTransform: 'uppercase', transition: 'all 0.3s ease', marginTop: '10px' }}
@@ -318,8 +313,7 @@ export default function App() {
   }
 
   return (
-    <>
-      {/* Only show custom cursor on Desktop */}
+    <div className="main-3d-app">
       {!isMobile && <CustomCursor />}
       
       {!hasEntered && <SplashScreen onEnter={handleEnter} />}
@@ -335,6 +329,6 @@ export default function App() {
           </Canvas>
         </>
       )}
-    </>
+    </div>
   )
 }

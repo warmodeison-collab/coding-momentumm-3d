@@ -5,9 +5,94 @@ import { EffectComposer, Bloom, ChromaticAberration, DepthOfField, Vignette, Noi
 import { BlendFunction } from 'postprocessing'
 import * as THREE from 'three'
 
-// --- SOUND EFFECTS GENERATOR (No external files needed) ---
+// --- CUSTOM CURSOR COMPONENT ---
+function CustomCursor() {
+  const dotRef = useRef(null)
+  const ringRef = useRef(null)
+  const [isHovering, setIsHovering] = useState(false)
 
-// Plays a cool retro tech sound
+  useEffect(() => {
+    // Track mouse movement
+    const move = (e) => {
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`
+      }
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`
+      }
+    }
+
+    // Track hover over clickable elements (buttons, links, 3D models)
+    const handleMouseOver = (e) => {
+      if (e.target.closest('button, a, canvas')) {
+        setIsHovering(true)
+      }
+    }
+    const handleMouseOut = (e) => {
+      if (e.target.closest('button, a, canvas')) {
+        // Only stop hovering if we actually left the clickable area
+        if (!e.relatedTarget || !e.relatedTarget.closest('button, a, canvas')) {
+           setIsHovering(false)
+        }
+      }
+    }
+
+    window.addEventListener('mousemove', move)
+    document.addEventListener('mouseover', handleMouseOver)
+    document.addEventListener('mouseout', handleMouseOut)
+
+    return () => {
+      window.removeEventListener('mousemove', move)
+      document.removeEventListener('mouseover', handleMouseOver)
+      document.removeEventListener('mouseout', handleMouseOut)
+    }
+  }, [])
+
+  return (
+    <>
+      {/* Inner Glowing Dot */}
+      <div 
+        ref={dotRef} 
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: isHovering ? '0px' : '8px',
+          height: isHovering ? '0px' : '8px',
+          backgroundColor: '#00ffcc',
+          borderRadius: '50%',
+          pointerEvents: 'none',
+          zIndex: 9999,
+          marginLeft: isHovering ? '0px' : '-4px',
+          marginTop: isHovering ? '0px' : '-4px',
+          boxShadow: '0 0 10px #00ffcc',
+          transition: 'width 0.2s, height 0.2s, margin 0.2s'
+        }}
+      />
+      {/* Outer Expanding Ring */}
+      <div 
+        ref={ringRef} 
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: isHovering ? '50px' : '30px',
+          height: isHovering ? '50px' : '30px',
+          border: `1px solid ${isHovering ? '#8a2be2' : 'rgba(255,255,255,0.5)'}`,
+          borderRadius: '50%',
+          pointerEvents: 'none',
+          zIndex: 9998,
+          marginLeft: isHovering ? '-25px' : '-15px',
+          marginTop: isHovering ? '-25px' : '-15px',
+          backgroundColor: isHovering ? 'rgba(138,43,226,0.1)' : 'transparent',
+          transition: 'width 0.3s ease, height 0.3s ease, margin 0.3s ease, border-color 0.3s, background-color 0.3s'
+        }}
+      />
+    </>
+  )
+}
+
+// --- SOUND EFFECTS ---
 function playTechSound() {
   const ctx = new (window.AudioContext || window.webkitAudioContext)()
   const oscillator = ctx.createOscillator()
@@ -23,7 +108,6 @@ function playTechSound() {
   oscillator.stop(ctx.currentTime + 0.2)
 }
 
-// Plays a peaceful spiritual chime
 function playSpiritSound() {
   const ctx = new (window.AudioContext || window.webkitAudioContext)()
   const oscillator = ctx.createOscillator()
@@ -31,17 +115,14 @@ function playSpiritSound() {
   oscillator.connect(gainNode)
   gainNode.connect(ctx.destination)
   oscillator.type = 'sine'
-  oscillator.frequency.setValueAtTime(528, ctx.currentTime) // 528Hz Solfeggio frequency
+  oscillator.frequency.setValueAtTime(528, ctx.currentTime)
   gainNode.gain.setValueAtTime(0.3, ctx.currentTime)
   gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.5)
   oscillator.start()
   oscillator.stop(ctx.currentTime + 1.5)
 }
 
-
-// --- HYPER-REALISTIC & INTERACTIVE 3D MODELS ---
-
-// 1. Coding Model (Clickable for Tech Sound)
+// --- 3D MODELS ---
 function CodingModel({ ...props }) {
   const ref = useRef()
   const [hovered, setHovered] = useState(false)
@@ -69,7 +150,6 @@ function CodingModel({ ...props }) {
   )
 }
 
-// 2. Spiritual Model (Clickable for Energy Burst & Chime)
 function SpiritualModel({ ...props }) {
   const ref = useRef()
   const [burst, setBurst] = useState(false)
@@ -82,7 +162,7 @@ function SpiritualModel({ ...props }) {
   const handleClick = () => {
     playSpiritSound()
     setBurst(true)
-    setTimeout(() => setBurst(false), 800) // Reset burst after 0.8 seconds
+    setTimeout(() => setBurst(false), 800)
   }
 
   return (
@@ -95,29 +175,17 @@ function SpiritualModel({ ...props }) {
       >
         <octahedronGeometry args={[1.5, 0]} />
         <MeshTransmissionMaterial 
-          color="#ffffff" 
-          transmission={1} 
-          thickness={2} 
-          roughness={0} 
-          ior={2.5} 
-          chromaticAberration={0.1} 
-          anisotropy={0.1} 
-          distortion={0.5} 
-          distortionScale={0.3} 
-          temporalDistortion={0.2} 
-          emissive="#8a2be2" 
-          emissiveIntensity={burst ? 3 : 0.2} // Glows bright on click
-          samples={4} 
-          resolution={128} 
+          color="#ffffff" transmission={1} thickness={2} roughness={0} ior={2.5} 
+          chromaticAberration={0.1} anisotropy={0.1} distortion={0.5} distortionScale={0.3} 
+          temporalDistortion={0.2} emissive="#8a2be2" emissiveIntensity={burst ? 3 : 0.2} 
+          samples={4} resolution={128} 
         />
       </mesh>
-      {/* If burst is true, sparkles scale up and speed up drastically */}
       <Sparkles count={60} scale={burst ? 8 : 5} size={burst ? 10 : 6} speed={burst ? 2 : 0.3} color="#8a2be2" />
     </group>
   )
 }
 
-// 3. Life/Music Model
 function LifeMusicModel({ ...props }) {
   const ref = useRef()
   useFrame((state) => {
@@ -137,41 +205,30 @@ function LifeMusicModel({ ...props }) {
   )
 }
 
-// --- SCENE MANAGEMENT (With Mouse Parallax) ---
+// --- SCENE MANAGEMENT ---
 function SceneContent() {
   const scroll = useScroll()
   const codingRef = useRef()
   const spiritRef = useRef()
   const lifeRef = useRef()
   const bgRef = useRef()
-  const { camera, pointer } = useThree() // Get mouse pointer and camera
+  const { camera, pointer } = useThree()
 
   useFrame((state, delta) => {
     const offset = scroll.offset
     
-    // Scroll movement
     if(codingRef.current) codingRef.current.position.y = THREE.MathUtils.damp(codingRef.current.position.y, 2 - offset * 12, 4, delta)
     if(spiritRef.current) spiritRef.current.position.y = THREE.MathUtils.damp(spiritRef.current.position.y, 0 - offset * 12 + 4, 4, delta)
     if(lifeRef.current) lifeRef.current.position.y = THREE.MathUtils.damp(lifeRef.current.position.y, -2 - offset * 12 + 8, 4, delta)
 
-    // Mouse Parallax: Subtly move camera based on mouse position
     camera.position.x = THREE.MathUtils.damp(camera.position.x, pointer.x * 0.5, 2, delta)
     camera.position.y = THREE.MathUtils.damp(camera.position.y, pointer.y * 0.5, 2, delta)
     camera.lookAt(0, 0, 0)
 
-    // Dynamic Background
-    const colors = [
-      new THREE.Color('#020205'), 
-      new THREE.Color('#0a0510'), 
-      new THREE.Color('#100805')  
-    ]
-    
+    const colors = [ new THREE.Color('#020205'), new THREE.Color('#0a0510'), new THREE.Color('#100805') ]
     let targetColor = new THREE.Color()
-    if(offset < 0.5) {
-      targetColor.lerpColors(colors[0], colors[1], offset * 2)
-    } else {
-      targetColor.lerpColors(colors[1], colors[2], (offset - 0.5) * 2)
-    }
+    if(offset < 0.5) targetColor.lerpColors(colors[0], colors[1], offset * 2)
+    else targetColor.lerpColors(colors[1], colors[2], (offset - 0.5) * 2)
     
     if(bgRef.current) bgRef.current.lerp(targetColor, delta * 0.5)
   })
@@ -180,14 +237,11 @@ function SceneContent() {
     <>
       <color ref={bgRef} attach="background" args={['#020205']} />
       <fog attach="fog" args={['#020205', 8, 20]} />
-      
       <ambientLight intensity={0.2} />
       <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={4} castShadow color="#00ffcc" />
       <pointLight position={[-10, -10, -10]} intensity={4} color="#8a2be2" />
       <pointLight position={[10, -10, 10]} intensity={2} color="#ffa500" />
-      
       <Environment preset="city" />
-
       <Suspense fallback={null}>
         <Float speed={2} rotationIntensity={1} floatIntensity={1}>
           <CodingModel ref={codingRef} />
@@ -195,7 +249,6 @@ function SceneContent() {
           <LifeMusicModel ref={lifeRef} />
         </Float>
       </Suspense>
-
       <EffectComposer multisampling={4}>
         <DepthOfField focusDistance={0.01} focalLength={0.02} bokehScale={3} height={480} />
         <Bloom luminanceThreshold={0.2} luminanceSmoothing={0.9} intensity={1.5} mipmapBlur />
@@ -213,7 +266,7 @@ function AudioController({ audioRef, isMuted, toggleMute }) {
     <div style={{ position: 'fixed', bottom: '20px', right: '20px', zIndex: 100 }}>
       <button 
         onClick={toggleMute} 
-        style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.3)', color: 'white', padding: '12px', borderRadius: '50%', cursor: 'pointer', backdropFilter: 'blur(10px)', fontFamily: 'Inter, sans-serif', fontSize: '1.2rem', width: '48px', height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.3)', color: 'white', padding: '12px', borderRadius: '50%', backdropFilter: 'blur(10px)', fontFamily: 'Inter, sans-serif', fontSize: '1.2rem', width: '48px', height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         title={isMuted ? "Unmute" : "Mute"}
       >
         {isMuted ? '🔇' : '🔊'}
@@ -236,7 +289,7 @@ function VideoGallery() {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '24px', marginTop: '40px', maxWidth: '1000px' }}>
       {videos.map(video => (
-        <div key={video.id} style={{ width: '300px', background: 'rgba(255,255,255,0.03)', padding: '12px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+        <div key={video.id} style={{ width: '300px', background: 'rgba(255,255,255,0.03)', padding: '12px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', boxShadow: '0 10px 30px rgba(0,0,0,0.5)', transition: 'transform 0.3s ease' }}>
           <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', color: 'white' }}>
             <img src={`https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`} alt={video.title} style={{ width: '100%', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)' }} />
             <p style={{ marginTop: '12px', fontSize: '0.95rem', fontWeight: 500, opacity: 0.9 }}>{video.title}</p>
@@ -252,36 +305,29 @@ function Overlay() {
   return (
     <Scroll html style={{ width: '100%' }}>
       <div style={{ position: 'relative' }}>
-        
         <section style={{ height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
           <h1 style={{ fontSize: 'clamp(2.5rem, 10vw, 7rem)', margin: 0, fontWeight: 800, letterSpacing: '-0.05em', color: 'white', textTransform: 'uppercase' }}>Coding_Momentumm</h1>
           <p style={{ fontSize: 'clamp(1rem, 2vw, 1.5rem)', opacity: 0.7, color: '#00ffcc', letterSpacing: '0.3em', marginTop: '10px', textTransform: 'uppercase' }}>Where Logic Meets Soul</p>
         </section>
-
         <section style={{ height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', paddingLeft: '10vw', paddingRight: '40vw' }}>
           <h2 style={{ fontSize: 'clamp(2rem, 6vw, 5rem)', color: '#00ffcc', textShadow: '0 0 30px rgba(0,255,204,0.6)', margin: 0 }}>The Code</h2>
           <p style={{ fontSize: 'clamp(1rem, 1.5vw, 1.3rem)', color: 'rgba(255,255,255,0.8)', lineHeight: 1.6, marginTop: '20px' }}>
             Building logic, breaking boundaries. Dive into tutorials, web development, and the architecture of the digital world. Syntax becomes poetry.
           </p>
         </section>
-
         <section style={{ height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'flex-end', paddingRight: '10vw', paddingLeft: '40vw', textAlign: 'right' }}>
           <h2 style={{ fontSize: 'clamp(2rem, 6vw, 5rem)', color: '#8a2be2', textShadow: '0 0 30px rgba(138,43,226,0.6)', margin: 0 }}>The Spirit</h2>
           <p style={{ fontSize: 'clamp(1rem, 1.5vw, 1.3rem)', color: 'rgba(255,255,255,0.8)', lineHeight: 1.6, marginTop: '20px' }}>
             Beyond the screen lies the mind. Explore spirituality, mindfulness, and the deeper frequencies of life. Connect with the universe within.
           </p>
         </section>
-
         <section style={{ height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', paddingLeft: '20vw', paddingRight: '20vw', textAlign: 'center' }}>
           <h2 style={{ fontSize: 'clamp(2rem, 6vw, 5rem)', color: '#ffa500', textShadow: '0 0 30px rgba(255,165,0,0.6)', margin: 0 }}>The Journey</h2>
           <p style={{ fontSize: 'clamp(1rem, 1.5vw, 1.3rem)', color: 'rgba(255,255,255,0.8)', lineHeight: 1.6, marginTop: '20px' }}>
             Real-life experiences, lessons learned, and stories that shape who we are. This is the momentum of life, flowing endlessly forward.
           </p>
-          
           <VideoGallery />
-
         </section>
-
       </div>
     </Scroll>
   )
@@ -291,28 +337,15 @@ function Overlay() {
 function SplashScreen({ onEnter }) {
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#020205', zIndex: 1000, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', transition: 'opacity 1s ease, visibility 1s ease' }}>
-      
       <img 
-        src="/logo.png" 
-        alt="Coding_Momentumm Logo" 
-        style={{ 
-          width: '180px', 
-          height: '180px', 
-          marginBottom: '40px', 
-          borderRadius: '50%', 
-          objectFit: 'cover', 
-          border: '2px solid rgba(255,255,255,0.2)', 
-          boxShadow: '0 0 60px rgba(138,43,226,0.4), inset 0 0 30px rgba(0,0,0,0.5)', 
-          filter: 'brightness(1.1) contrast(1.1)' 
-        }}
+        src="/logo.png" alt="Coding_Momentumm Logo" 
+        style={{ width: '180px', height: '180px', marginBottom: '40px', borderRadius: '50%', objectFit: 'cover', border: '2px solid rgba(255,255,255,0.2)', boxShadow: '0 0 60px rgba(138,43,226,0.4), inset 0 0 30px rgba(0,0,0,0.5)', filter: 'brightness(1.1) contrast(1.1)' }}
         onError={(e) => { e.target.style.display = 'none' }} 
       />
-
       <h1 style={{ color: 'white', fontSize: '2rem', marginBottom: '40px', letterSpacing: '0.2em', textTransform: 'uppercase' }}>Coding_Momentumm</h1>
-      
       <button 
         onClick={onEnter} 
-        style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.5)', color: 'white', padding: '15px 40px', borderRadius: '30px', cursor: 'pointer', backdropFilter: 'blur(10px)', fontFamily: 'Inter, sans-serif', letterSpacing: '0.2em', fontSize: '1rem', textTransform: 'uppercase', transition: 'all 0.3s ease' }}
+        style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.5)', color: 'white', padding: '15px 40px', borderRadius: '30px', backdropFilter: 'blur(10px)', fontFamily: 'Inter, sans-serif', letterSpacing: '0.2em', fontSize: '1rem', textTransform: 'uppercase', transition: 'all 0.3s ease' }}
         onMouseEnter={(e) => e.target.style.background = 'rgba(255,255,255,0.1)'}
         onMouseLeave={(e) => e.target.style.background = 'transparent'}
       >
@@ -338,17 +371,15 @@ export default function App() {
 
   const toggleMute = () => {
     if (audioRef.current) {
-      if (isMuted) {
-        audioRef.current.play()
-      } else {
-        audioRef.current.pause()
-      }
+      if (isMuted) audioRef.current.play()
+      else audioRef.current.pause()
       setIsMuted(!isMuted)
     }
   }
 
   return (
     <>
+      <CustomCursor /> {/* Custom Cursor always active */}
       {!hasEntered && <SplashScreen onEnter={handleEnter} />}
       
       {hasEntered && (

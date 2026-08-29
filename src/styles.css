@@ -25,10 +25,14 @@ canvas {
 
 /* Book Styles */
 .book-shadow {
-  box-shadow: 0 0 50px rgba(138, 43, 226, 0.2);
+  box-shadow: 0 0 50px rgba(139, 69, 19, 0.2);
 }
 
 .book-page {
-  background-color: #0a0510;
-  border-left: 1px solid rgba(255,255,255,0.05);
+  background-color: #FFFBF5;
+  border-left: 1px solid rgba(139, 69, 19, 0.1);
+}
+
+.book-cover-page {
+  box-shadow: 0 0 20px rgba(0,0,0,0.3);
 }

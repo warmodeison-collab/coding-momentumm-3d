@@ -1,42 +1,98 @@
 import React, { useRef, useMemo, useState, useEffect, Suspense } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ScrollControls, Scroll, Environment, Float, MeshTransmissionMaterial, useScroll, Sparkles, MeshWobbleMaterial } from '@react-three/drei'
 import { EffectComposer, Bloom, ChromaticAberration, DepthOfField, Vignette, Noise } from '@react-three/postprocessing'
 import { BlendFunction } from 'postprocessing'
 import * as THREE from 'three'
 
-// --- HYPER-REALISTIC & OPTIMIZED 3D MODELS ---
+// --- SOUND EFFECTS GENERATOR (No external files needed) ---
 
-// 1. Coding Model
+// Plays a cool retro tech sound
+function playTechSound() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)()
+  const oscillator = ctx.createOscillator()
+  const gainNode = ctx.createGain()
+  oscillator.connect(gainNode)
+  gainNode.connect(ctx.destination)
+  oscillator.type = 'sine'
+  oscillator.frequency.setValueAtTime(440, ctx.currentTime)
+  oscillator.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1)
+  gainNode.gain.setValueAtTime(0.2, ctx.currentTime)
+  gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2)
+  oscillator.start()
+  oscillator.stop(ctx.currentTime + 0.2)
+}
+
+// Plays a peaceful spiritual chime
+function playSpiritSound() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)()
+  const oscillator = ctx.createOscillator()
+  const gainNode = ctx.createGain()
+  oscillator.connect(gainNode)
+  gainNode.connect(ctx.destination)
+  oscillator.type = 'sine'
+  oscillator.frequency.setValueAtTime(528, ctx.currentTime) // 528Hz Solfeggio frequency
+  gainNode.gain.setValueAtTime(0.3, ctx.currentTime)
+  gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.5)
+  oscillator.start()
+  oscillator.stop(ctx.currentTime + 1.5)
+}
+
+
+// --- HYPER-REALISTIC & INTERACTIVE 3D MODELS ---
+
+// 1. Coding Model (Clickable for Tech Sound)
 function CodingModel({ ...props }) {
   const ref = useRef()
+  const [hovered, setHovered] = useState(false)
+
   useFrame((state) => {
     if(ref.current) {
       ref.current.rotation.y = state.clock.elapsedTime * 0.4
       ref.current.rotation.x = state.clock.elapsedTime * 0.15
     }
   })
+
   return (
     <group ref={ref} {...props}>
-      <mesh>
-        {/* Reduced poly count for smoothness */}
+      <mesh 
+        onClick={playTechSound} 
+        onPointerOver={() => setHovered(true)} 
+        onPointerOut={() => setHovered(false)}
+        scale={hovered ? 1.1 : 1}
+      >
         <icosahedronGeometry args={[1, 2]} />
-        <MeshWobbleMaterial color="#00ffcc" metalness={1} roughness={0.05} emissive="#003322" emissiveIntensity={1} factor={1.5} speed={1} />
+        <MeshWobbleMaterial color="#00ffcc" metalness={1} roughness={0.05} emissive="#003322" emissiveIntensity={hovered ? 2 : 1} factor={1.5} speed={1} />
       </mesh>
       <Sparkles count={30} scale={4} size={4} speed={0.4} color="#00ffcc" />
     </group>
   )
 }
 
-// 2. Spiritual Model: Optimized Glass Crystal
+// 2. Spiritual Model (Clickable for Energy Burst & Chime)
 function SpiritualModel({ ...props }) {
   const ref = useRef()
+  const [burst, setBurst] = useState(false)
+  const [hovered, setHovered] = useState(false)
+
   useFrame((state) => {
     if(ref.current) ref.current.rotation.y = state.clock.elapsedTime * 0.2
   })
+
+  const handleClick = () => {
+    playSpiritSound()
+    setBurst(true)
+    setTimeout(() => setBurst(false), 800) // Reset burst after 0.8 seconds
+  }
+
   return (
     <group ref={ref} {...props}>
-      <mesh>
+      <mesh 
+        onClick={handleClick} 
+        onPointerOver={() => setHovered(true)} 
+        onPointerOut={() => setHovered(false)}
+        scale={hovered ? 1.1 : 1}
+      >
         <octahedronGeometry args={[1.5, 0]} />
         <MeshTransmissionMaterial 
           color="#ffffff" 
@@ -50,12 +106,13 @@ function SpiritualModel({ ...props }) {
           distortionScale={0.3} 
           temporalDistortion={0.2} 
           emissive="#8a2be2" 
-          emissiveIntensity={0.2}
-          samples={4} // Massively optimized for speed
+          emissiveIntensity={burst ? 3 : 0.2} // Glows bright on click
+          samples={4} 
           resolution={128} 
         />
       </mesh>
-      <Sparkles count={25} scale={5} size={6} speed={0.3} color="#8a2be2" />
+      {/* If burst is true, sparkles scale up and speed up drastically */}
+      <Sparkles count={60} scale={burst ? 8 : 5} size={burst ? 10 : 6} speed={burst ? 2 : 0.3} color="#8a2be2" />
     </group>
   )
 }
@@ -64,13 +121,14 @@ function SpiritualModel({ ...props }) {
 function LifeMusicModel({ ...props }) {
   const ref = useRef()
   useFrame((state) => {
-    if(ref.current) ref.current.rotation.z = state.clock.elapsedTime * 0.3
-    if(ref.current) ref.current.rotation.x = state.clock.elapsedTime * 0.1
+    if(ref.current) {
+      ref.current.rotation.z = state.clock.elapsedTime * 0.3
+      ref.current.rotation.x = state.clock.elapsedTime * 0.1
+    }
   })
   return (
     <group ref={ref} {...props}>
       <mesh>
-        {/* Reduced segments for smoothness */}
         <torusKnotGeometry args={[1, 0.3, 100, 16]} />
         <meshStandardMaterial color="#ffa500" metalness={1} roughness={0.1} emissive="#ff4500" emissiveIntensity={1.5} />
       </mesh>
@@ -79,22 +137,29 @@ function LifeMusicModel({ ...props }) {
   )
 }
 
-// --- SCENE MANAGEMENT (BUTTERY SMOOTH SCROLL) ---
+// --- SCENE MANAGEMENT (With Mouse Parallax) ---
 function SceneContent() {
   const scroll = useScroll()
   const codingRef = useRef()
   const spiritRef = useRef()
   const lifeRef = useRef()
   const bgRef = useRef()
+  const { camera, pointer } = useThree() // Get mouse pointer and camera
 
   useFrame((state, delta) => {
     const offset = scroll.offset
     
-    // Using MathUtils.damp for framerate-independent smooth scrolling
+    // Scroll movement
     if(codingRef.current) codingRef.current.position.y = THREE.MathUtils.damp(codingRef.current.position.y, 2 - offset * 12, 4, delta)
     if(spiritRef.current) spiritRef.current.position.y = THREE.MathUtils.damp(spiritRef.current.position.y, 0 - offset * 12 + 4, 4, delta)
     if(lifeRef.current) lifeRef.current.position.y = THREE.MathUtils.damp(lifeRef.current.position.y, -2 - offset * 12 + 8, 4, delta)
 
+    // Mouse Parallax: Subtly move camera based on mouse position
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, pointer.x * 0.5, 2, delta)
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, pointer.y * 0.5, 2, delta)
+    camera.lookAt(0, 0, 0)
+
+    // Dynamic Background
     const colors = [
       new THREE.Color('#020205'), 
       new THREE.Color('#0a0510'), 
@@ -131,7 +196,6 @@ function SceneContent() {
         </Float>
       </Suspense>
 
-      {/* Optimized Post-Processing for 60fps */}
       <EffectComposer multisampling={4}>
         <DepthOfField focusDistance={0.01} focalLength={0.02} bokehScale={3} height={480} />
         <Bloom luminanceThreshold={0.2} luminanceSmoothing={0.9} intensity={1.5} mipmapBlur />
@@ -143,7 +207,7 @@ function SceneContent() {
   )
 }
 
-// --- AUDIO CONTROLLER (Now with Mute/Unmute) ---
+// --- AUDIO CONTROLLER ---
 function AudioController({ audioRef, isMuted, toggleMute }) {
   return (
     <div style={{ position: 'fixed', bottom: '20px', right: '20px', zIndex: 100 }}>
@@ -223,12 +287,11 @@ function Overlay() {
   )
 }
 
-// --- SPLASH SCREEN (For Music & Logo) ---
+// --- SPLASH SCREEN ---
 function SplashScreen({ onEnter }) {
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#020205', zIndex: 1000, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', transition: 'opacity 1s ease, visibility 1s ease' }}>
       
-        {/* LOGO IMAGE - NOW A GLOWING CIRCULAR AURA */}
       <img 
         src="/logo.png" 
         alt="Coding_Momentumm Logo" 
@@ -236,11 +299,11 @@ function SplashScreen({ onEnter }) {
           width: '180px', 
           height: '180px', 
           marginBottom: '40px', 
-          borderRadius: '50%', // Makes it a perfect circle
-          objectFit: 'cover', // Prevents the photo from stretching
-          border: '2px solid rgba(255,255,255,0.2)', // Subtle glass-like border
-          boxShadow: '0 0 60px rgba(138,43,226,0.4), inset 0 0 30px rgba(0,0,0,0.5)', // Glowing purple aura matching the spiritual theme
-          filter: 'brightness(1.1) contrast(1.1)' // Slightly enhances the photo colors
+          borderRadius: '50%', 
+          objectFit: 'cover', 
+          border: '2px solid rgba(255,255,255,0.2)', 
+          boxShadow: '0 0 60px rgba(138,43,226,0.4), inset 0 0 30px rgba(0,0,0,0.5)', 
+          filter: 'brightness(1.1) contrast(1.1)' 
         }}
         onError={(e) => { e.target.style.display = 'none' }} 
       />
@@ -267,7 +330,6 @@ export default function App() {
 
   const handleEnter = () => {
     setHasEntered(true)
-    // Start music immediately upon entering
     if (audioRef.current) {
       audioRef.current.volume = 0.5
       audioRef.current.play()
@@ -287,7 +349,6 @@ export default function App() {
 
   return (
     <>
-      {/* Splash screen fades out when hasEntered is true */}
       {!hasEntered && <SplashScreen onEnter={handleEnter} />}
       
       {hasEntered && (

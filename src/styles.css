@@ -36,34 +36,3 @@ canvas {
 .book-reader-wrapper button {
   cursor: pointer !important;
 }
-
-/* Force the book wrapper to not clip the 3D edges */
-.stf__parent {
-  perspective: 2000px !important;
-  overflow: visible !important;
-}
-
-.stf__item {
-  z-index: 10 !important;
-}
-
-/* Ensure pages render solid backgrounds and text is visible */
-.book-page {
-  background-color: #FFFBF5 !important;
-  color: #5C4033 !important;
-  border-left: 1px solid rgba(139, 69, 19, 0.1);
-  overflow: hidden !important;
-  box-shadow: inset 5px 0 15px rgba(0,0,0,0.1) !important;
-  box-sizing: border-box !important;
-  padding: 30px !important;
-}
-
-.book-cover-page {
-  background-color: #8B4513 !important;
-  box-shadow: 0 0 20px rgba(0,0,0,0.3) !important;
-  overflow: hidden !important;
-}
-
-.book-shadow {
-  box-shadow: 0 0 50px rgba(139, 69, 19, 0.2);
-}

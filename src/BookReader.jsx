@@ -69,19 +69,19 @@ export default function BookReader() {
           className="book-shadow"
         >
           
-          {/* 1. COVER PAGE (Click to open) */}
+          {/* 1. COVER PAGE */}
           <div className="book-cover-page" style={{ backgroundColor: '#8B4513', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer' }} onClick={nextButtonClick}>
             <img src="/book-cover.jpg" alt="Book Cover" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => e.target.style.display = 'none'} />
           </div>
 
-          {/* 2. INSIDE COVER (Blank left page) */}
+          {/* 2. INSIDE COVER */}
           <Page number={""}>
             <div style={{ height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
               <p style={{ color: '#D2B48C', fontStyle: 'italic' }}>Coding_Momentumm</p>
             </div>
           </Page>
 
-          {/* 3. TITLE PAGE (Right page) */}
+          {/* 3. TITLE PAGE */}
           <Page number={1}>
             <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
               <h2 style={{ color: '#8B4513', fontSize: '2rem', marginBottom: '20px' }}>The Momentum of the Soul</h2>
@@ -90,7 +90,6 @@ export default function BookReader() {
           </Page>
 
           {/* 4. CHAPTER 1 - LEFT PAGE */}
-          {/* PASTE YOUR CLAUDE TEXT INSIDE HERE */}
           <Page number={2}>
             <h2 style={{ color: '#8B4513', fontSize: '1.4rem', marginBottom: '20px', borderBottom: '1px solid #D2B48C', paddingBottom: '10px' }}>Chapter 1: The Illusion of Time</h2>
             <p>
@@ -117,13 +116,56 @@ export default function BookReader() {
             </p>
           </Page>
 
-          {/* ADD MORE PAGES HERE USING THE SAME FORMAT */}
-          {/* <Page number={4}> Your Claude text here </Page> */}
+          {/* 6. CHAPTER 2 - LEFT PAGE */}
+          <Page number={4}>
+            <h2 style={{ color: '#8B4513', fontSize: '1.4rem', marginBottom: '20px', borderBottom: '1px solid #D2B48C', paddingBottom: '10px' }}>Chapter 2: The Architecture of Stillness</h2>
+            <p>
+              In the digital world, we are taught that value comes from motion. Processes running, data transferring, screens flickering. But nature teaches us that the most profound strength lies in stillness.
+            </p>
+            <br />
+            <p>
+              A mountain does not rush to move. A seed does not scream to grow. It is in the quiet, dark spaces that the most complex architecture of life is assembled.
+            </p>
+          </Page>
 
-          {/* BACK COVER */}
+          {/* 7. CHAPTER 2 - RIGHT PAGE */}
+          <Page number={5}>
+            <p>
+              When you close your eyes and silence the noise, you are not doing nothing. You are creating the space for the universe to speak. The code of the soul cannot be written while you are frantically typing; it is downloaded in the silence between the keystrokes.
+            </p>
+            <br />
+            <p>
+              Stillness is not the absence of action; it is the preparation for perfect action.
+            </p>
+          </Page>
+
+          {/* 8. CHAPTER 3 - LEFT PAGE */}
+          <Page number={6}>
+            <h2 style={{ color: '#8B4513', fontSize: '1.4rem', marginBottom: '20px', borderBottom: '1px solid #D2B48C', paddingBottom: '10px' }}>Chapter 3: The Momentum of the Soul</h2>
+            <p>
+              Momentum is not gained by running faster. It is gained by aligning your internal frequency with the gravitational pull of your true purpose. When you align, you stop pushing and begin being pulled.
+            </p>
+            <br />
+            <p>
+              This is the secret of the cosmos. The planets do not burn fuel to orbit the sun; they simply surrender to the curve of space.
+            </p>
+          </Page>
+
+          {/* 9. CHAPTER 3 - RIGHT PAGE */}
+          <Page number={7}>
+            <p>
+              Surrender is not weakness. It is the highest form of intelligence. It is the recognition that there is a flow greater than your own will, and the wisdom to step into its current.
+            </p>
+            <br />
+            <p style={{ textAlign: 'center', marginTop: '30px', color: '#8B4513' }}>
+              <em>May you find your momentum. May you code with logic, and live with soul.</em>
+            </p>
+          </Page>
+
+          {/* 10. BACK COVER */}
           <Page number={""}>
             <div style={{ height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <p style={{ fontStyle: 'italic', color: '#A0522D' }}>May you find your momentum.</p>
+              <p style={{ fontStyle: 'italic', color: '#A0522D' }}>Coding_Momentumm</p>
             </div>
           </Page>
 

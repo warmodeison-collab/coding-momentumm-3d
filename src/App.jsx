@@ -259,11 +259,40 @@ function Overlay() {
 
 // --- SPLASH SCREEN ---
 function SplashScreen({ onEnter }) {
+  const openBook = () => {
+    // Opens the book in a new tab using the hash router
+    window.open('#/book', '_blank'); 
+  }
+
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#020205', zIndex: 1000, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', transition: 'opacity 1s ease, visibility 1s ease' }}>
-      <img src="/logo.png" alt="Coding_Momentumm Logo" style={{ width: '180px', height: '180px', marginBottom: '40px', borderRadius: '50%', objectFit: 'cover', border: '2px solid rgba(255,255,255,0.2)', boxShadow: '0 0 60px rgba(138,43,226,0.4), inset 0 0 30px rgba(0,0,0,0.5)', filter: 'brightness(1.1) contrast(1.1)' }} onError={(e) => { e.target.style.display = 'none' }} />
+      <img 
+        src="/logo.png" alt="Coding_Momentumm Logo" 
+        style={{ width: '180px', height: '180px', marginBottom: '40px', borderRadius: '50%', objectFit: 'cover', border: '2px solid rgba(255,255,255,0.2)', boxShadow: '0 0 60px rgba(138,43,226,0.4), inset 0 0 30px rgba(0,0,0,0.5)', filter: 'brightness(1.1) contrast(1.1)' }}
+        onError={(e) => { e.target.style.display = 'none' }} 
+      />
       <h1 style={{ color: 'white', fontSize: '2rem', marginBottom: '40px', letterSpacing: '0.2em', textTransform: 'uppercase' }}>Coding_Momentumm</h1>
-      <button onClick={onEnter} style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.5)', color: 'white', padding: '15px 40px', borderRadius: '30px', backdropFilter: 'blur(10px)', fontFamily: 'Inter, sans-serif', letterSpacing: '0.2em', fontSize: '1rem', textTransform: 'uppercase', transition: 'all 0.3s ease' }} onMouseEnter={(e) => e.target.style.background = 'rgba(255,255,255,0.1)'} onMouseLeave={(e) => e.target.style.background = 'transparent'}}>Enter Experience</button>
+      
+      <div style={{ display: 'flex', gap: '20px', flexDirection: 'column', alignItems: 'center' }}>
+        <button 
+          onClick={onEnter} 
+          style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.5)', color: 'white', padding: '15px 40px', borderRadius: '30px', backdropFilter: 'blur(10px)', fontFamily: 'Inter, sans-serif', letterSpacing: '0.2em', fontSize: '1rem', textTransform: 'uppercase', transition: 'all 0.3s ease' }}
+          onMouseEnter={(e) => e.target.style.background = 'rgba(255,255,255,0.1)'}
+          onMouseLeave={(e) => e.target.style.background = 'transparent'}
+        >
+          Enter 3D Experience
+        </button>
+        
+        {/* NEW: Open Book Button */}
+        <button 
+          onClick={openBook} 
+          style={{ background: 'transparent', border: '1px solid #8a2be2', color: '#8a2be2', padding: '12px 30px', borderRadius: '30px', backdropFilter: 'blur(10px)', fontFamily: 'Inter, sans-serif', letterSpacing: '0.2em', fontSize: '0.9rem', textTransform: 'uppercase', transition: 'all 0.3s ease', marginTop: '10px' }}
+          onMouseEnter={(e) => e.target.style.background = 'rgba(138,43,226,0.1)'}
+          onMouseLeave={(e) => e.target.style.background = 'transparent'}
+        >
+          📖 Read The Book
+        </button>
+      </div>
     </div>
   )
 }

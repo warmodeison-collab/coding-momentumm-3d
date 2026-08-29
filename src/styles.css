@@ -13,14 +13,15 @@ html, body, #root {
   font-family: 'Inter', sans-serif;
   overflow: hidden; 
   color: white;
-  cursor: none; /* HIDES THE DEFAULT CURSOR */
 }
 
 canvas {
   touch-action: none;
-  cursor: none; /* HIDES CURSOR ON 3D CANVAS */
 }
 
-a, button {
-  cursor: none; /* HIDES CURSOR ON LINKS/BUTTONS */
+/* ONLY hide the cursor on devices that have a mouse (PC/Mac) */
+@media (hover: hover) and (pointer: fine) {
+  * {
+    cursor: none !important;
+  }
 }

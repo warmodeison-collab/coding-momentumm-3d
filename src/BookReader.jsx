@@ -2,10 +2,18 @@ import React, { useRef, useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import HTMLFlipBook from 'react-pageflip'
 
-// Page Wrapper for standard text pages
+// Fixed Page Wrapper
 const Page = React.forwardRef((props, ref) => {
   return (
-    <div className="book-page" ref={ref} style={{ padding: '40px', backgroundColor: '#FFFBF5', color: '#5C4033', display: 'flex', flexDirection: 'column', justifyContent: 'center', boxShadow: 'inset -5px 0 15px rgba(0,0,0,0.1)' }}>
+    <div className="book-page" ref={ref} style={{ 
+      padding: '40px', 
+      backgroundColor: '#FFFBF5', 
+      color: '#5C4033', 
+      overflow: 'hidden', // Prevents text spilling
+      height: '100%',
+      boxSizing: 'border-box',
+      position: 'relative'
+    }}>
       <div className="page-content" style={{ fontFamily: 'Georgia, serif', lineHeight: 1.8, fontSize: '1.1rem' }}>
         {props.children}
       </div>
@@ -21,7 +29,6 @@ export default function BookReader() {
   const navigate = useNavigate()
   const [isMobile, setIsMobile] = useState(false)
 
-  // Detect Mobile to block the feature
   useEffect(() => {
     const checkMobile = window.matchMedia('(max-width: 768px)').matches
     setIsMobile(checkMobile)
@@ -30,7 +37,6 @@ export default function BookReader() {
   const nextButtonClick = () => { if (bookRef.current) bookRef.current.pageFlip().flipNext() }
   const prevButtonClick = () => { if (bookRef.current) bookRef.current.pageFlip().flipPrev() }
 
-  // Mobile Restriction Screen
   if (isMobile) {
     return (
       <div style={{ height: '100vh', width: '100vw', backgroundColor: '#FFFBF5', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', padding: '20px' }}>
@@ -41,11 +47,9 @@ export default function BookReader() {
     )
   }
 
-  // Desktop Book Reader
   return (
     <div style={{ height: '100vh', width: '100vw', backgroundColor: '#F5E6DA', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
       
-      {/* Back to Home Button */}
       <button 
         onClick={() => navigate('/')} 
         style={{ position: 'fixed', top: '20px', left: '20px', background: 'transparent', border: '1px solid #A0522D', color: '#A0522D', padding: '10px 20px', borderRadius: '5px', cursor: 'pointer', zIndex: 100, fontFamily: 'Georgia, serif' }}
@@ -53,8 +57,8 @@ export default function BookReader() {
         ← Back to Universe
       </button>
 
-      {/* The Book */}
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', perspective: '2000px' }}>
+      {/* Fixed Book Wrapper */}
+      <div style={{ position: 'relative', zIndex: 1 }}>
         <HTMLFlipBook 
           width={400} 
           height={550} 
@@ -67,10 +71,13 @@ export default function BookReader() {
           mobileScrollSupport={false}
           ref={bookRef}
           className="book-shadow"
+          drawShadow={true}
+          flippingTime={700}
+          usePortrait={false}
         >
           
           {/* 1. COVER PAGE */}
-          <div className="book-cover-page" style={{ backgroundColor: '#8B4513', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer' }} onClick={nextButtonClick}>
+          <div className="book-cover-page" style={{ backgroundColor: '#8B4513', display: 'flex', justifyContent: 'center', alignItems: 'center', cursor: 'pointer', overflow: 'hidden' }} onClick={nextButtonClick}>
             <img src="/book-cover.jpg" alt="Book Cover" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => e.target.style.display = 'none'} />
           </div>
 
@@ -92,82 +99,56 @@ export default function BookReader() {
           {/* 4. CHAPTER 1 - LEFT PAGE */}
           <Page number={2}>
             <h2 style={{ color: '#8B4513', fontSize: '1.4rem', marginBottom: '20px', borderBottom: '1px solid #D2B48C', paddingBottom: '10px' }}>Chapter 1: The Illusion of Time</h2>
-            <p>
-              Time is the construct of a mind desperate to measure the immeasurable. We build clocks to slice the eternal present into fragments, believing that by naming the seconds, we hold power over them. Yet, the soul does not tick. It thrums.
-            </p>
+            <p>Time is the construct of a mind desperate to measure the immeasurable. We build clocks to slice the eternal present into fragments, believing that by naming the seconds, we hold power over them. Yet, the soul does not tick. It thrums.</p>
             <br />
-            <p>
-              Look at the river. It does not hurry, yet it always arrives. It flows with a perfect, quiet momentum. When you stand by its banks, you do not ask what time it is; you simply exist within its flow.
-            </p>
+            <p>Look at the river. It does not hurry, yet it always arrives. It flows with a perfect, quiet momentum. When you stand by its banks, you do not ask what time it is; you simply exist within its flow.</p>
           </Page>
 
           {/* 5. CHAPTER 1 - RIGHT PAGE */}
           <Page number={3}>
-            <p>
-              This is the first lesson: to step out of the ticking clock and into the rhythm of the cosmos. To understand the soul, we must first dismantle the illusion that we are running out of time.
-            </p>
+            <p>This is the first lesson: to step out of the ticking clock and into the rhythm of the cosmos. To understand the soul, we must first dismantle the illusion that we are running out of time.</p>
             <br />
-            <p style={{ fontStyle: 'italic', color: '#8B4513', textAlign: 'center', marginTop: '20px' }}>
-              "If you are depressed, you are living in the past. If you are anxious, you are living in the future. If you are at peace, you are living in the present."
-            </p>
+            <p style={{ fontStyle: 'italic', color: '#8B4513', textAlign: 'center', marginTop: '20px' }}>"If you are depressed, you are living in the past. If you are anxious, you are living in the future. If you are at peace, you are living in the present."</p>
             <br />
-            <p>
-              You are not late. You are not early. You are exactly where the universe intends you to be.
-            </p>
+            <p>You are not late. You are not early. You are exactly where the universe intends you to be.</p>
           </Page>
 
           {/* 6. CHAPTER 2 - LEFT PAGE */}
           <Page number={4}>
             <h2 style={{ color: '#8B4513', fontSize: '1.4rem', marginBottom: '20px', borderBottom: '1px solid #D2B48C', paddingBottom: '10px' }}>Chapter 2: The Architecture of Stillness</h2>
-            <p>
-              In the digital world, we are taught that value comes from motion. Processes running, data transferring, screens flickering. But nature teaches us that the most profound strength lies in stillness.
-            </p>
+            <p>In the digital world, we are taught that value comes from motion. Processes running, data transferring, screens flickering. But nature teaches us that the most profound strength lies in stillness.</p>
             <br />
-            <p>
-              A mountain does not rush to move. A seed does not scream to grow. It is in the quiet, dark spaces that the most complex architecture of life is assembled.
-            </p>
+            <p>A mountain does not rush to move. A seed does not scream to grow. It is in the quiet, dark spaces that the most complex architecture of life is assembled.</p>
           </Page>
 
           {/* 7. CHAPTER 2 - RIGHT PAGE */}
           <Page number={5}>
-            <p>
-              When you close your eyes and silence the noise, you are not doing nothing. You are creating the space for the universe to speak. The code of the soul cannot be written while you are frantically typing; it is downloaded in the silence between the keystrokes.
-            </p>
+            <p>When you close your eyes and silence the noise, you are not doing nothing. You are creating the space for the universe to speak. The code of the soul cannot be written while you are frantically typing; it is downloaded in the silence between the keystrokes.</p>
             <br />
-            <p>
-              Stillness is not the absence of action; it is the preparation for perfect action.
-            </p>
+            <p>Stillness is not the absence of action; it is the preparation for perfect action.</p>
           </Page>
 
           {/* 8. CHAPTER 3 - LEFT PAGE */}
           <Page number={6}>
             <h2 style={{ color: '#8B4513', fontSize: '1.4rem', marginBottom: '20px', borderBottom: '1px solid #D2B48C', paddingBottom: '10px' }}>Chapter 3: The Momentum of the Soul</h2>
-            <p>
-              Momentum is not gained by running faster. It is gained by aligning your internal frequency with the gravitational pull of your true purpose. When you align, you stop pushing and begin being pulled.
-            </p>
+            <p>Momentum is not gained by running faster. It is gained by aligning your internal frequency with the gravitational pull of your true purpose. When you align, you stop pushing and begin being pulled.</p>
             <br />
-            <p>
-              This is the secret of the cosmos. The planets do not burn fuel to orbit the sun; they simply surrender to the curve of space.
-            </p>
+            <p>This is the secret of the cosmos. The planets do not burn fuel to orbit the sun; they simply surrender to the curve of space.</p>
           </Page>
 
           {/* 9. CHAPTER 3 - RIGHT PAGE */}
           <Page number={7}>
-            <p>
-              Surrender is not weakness. It is the highest form of intelligence. It is the recognition that there is a flow greater than your own will, and the wisdom to step into its current.
-            </p>
+            <p>Surrender is not weakness. It is the highest form of intelligence. It is the recognition that there is a flow greater than your own will, and the wisdom to step into its current.</p>
             <br />
-            <p style={{ textAlign: 'center', marginTop: '30px', color: '#8B4513' }}>
-              <em>May you find your momentum. May you code with logic, and live with soul.</em>
-            </p>
+            <p style={{ textAlign: 'center', marginTop: '30px', color: '#8B4513' }}><em>May you find your momentum. May you code with logic, and live with soul.</em></p>
           </Page>
 
           {/* 10. BACK COVER */}
-          <Page number={""}>
+          <div className="book-cover-page" style={{ backgroundColor: '#8B4513', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
             <div style={{ height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              <p style={{ fontStyle: 'italic', color: '#A0522D' }}>Coding_Momentumm</p>
+              <p style={{ fontStyle: 'italic', color: '#FFFBF5' }}>Coding_Momentumm</p>
             </div>
-          </Page>
+          </div>
 
         </HTMLFlipBook>
       </div>
